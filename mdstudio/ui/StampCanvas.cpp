@@ -116,6 +116,9 @@ void StampCanvas::SetStamp(StampSetId stampSetId, StampId stampId, const ion::Ve
 	m_stampId = stampId;
 	m_stampSetId = stampSetId;
 
+	m_selectedOverlay = InvalidOverlayId;
+	m_selectedAnimation = InvalidStampAnimId;
+
 	StampSet& stampSet = m_project->GetStampSet(stampSetId);
 	m_stamp = &stampSet.GetStamp(stampId);
 	m_tilesetId = stampSet.GetTilesetId();

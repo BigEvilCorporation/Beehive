@@ -211,7 +211,7 @@ void ViewPanel::Refresh(bool eraseBackground, const wxRect *rect)
 {
 	if(!m_mainWindow->IsRefreshLocked())
 	{
-		if (m_contentsInvalid || m_project->TilesAreInvalidated())
+		if (m_contentsInvalid || m_project->TilesAreInvalidated() || m_project->StampsAreInvalidated())
 		{
 			const int tileWidth = m_project->GetPlatformConfig().tileWidth;
 			const int tileHeight = m_project->GetPlatformConfig().tileHeight;
@@ -1044,4 +1044,6 @@ void ViewPanel::EditStampCollisionDlg(StampId stampId)
 	StampSetId stampSetId = m_project->GetEditingMap().GetStampSetId();
 	DialogEditStamp dialog(*m_mainWindow, stampSetId, stampId, *m_project, *m_renderer, *m_glContext, *m_renderResources);
 	dialog.ShowModal();
+	m_contentsInvalid = true;
+	Refresh();
 }

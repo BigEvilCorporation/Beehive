@@ -210,6 +210,8 @@ void StampsPanel::OnContextMenuClick(wxCommandEvent& event)
 		{
 			DialogEditStamp dialog(*m_mainWindow, GetStampSetId(), m_hoverStamp, *m_project, *m_renderer, *m_glContext, *m_renderResources);
 			dialog.ShowModal();
+			m_contentsInvalid = true;
+			Refresh();
 		}
 	}
 	else if (event.GetId() == eMenuSetBackground)
