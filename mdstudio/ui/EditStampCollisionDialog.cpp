@@ -34,6 +34,7 @@ DialogEditStamp::DialogEditStamp(MainWindow& mainWindow, StampSetId stampSetId, 
 
 DialogEditStamp::~DialogEditStamp()
 {
+	m_project.InvalidateStamps(true);
 	m_mainWindow.RefreshPanel(MainWindow::Panel::ePanelMap);
 	m_mainWindow.RefreshPanel(MainWindow::Panel::ePanelStamps);
 }
