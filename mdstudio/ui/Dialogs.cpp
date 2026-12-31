@@ -174,18 +174,20 @@ void ImportDialogSpriteSheet::OnGridColourChanged(wxColourPickerEvent& event)
 
 void ImportDialogSpriteSheet::OnSpinWidthCells(wxSpinEvent& event)
 {
-	m_canvas->SetSpriteSheetDimentionsCells(ion::Vector2i(m_spinWidthCells->GetValue(), m_spinHeightCells->GetValue()));
-	m_spinCellCount->SetValue(m_spinWidthCells->GetValue() * m_spinHeightCells->GetValue());
-	m_spinCellCount->SetMax(m_spinWidthCells->GetValue() * m_spinHeightCells->GetValue());
-	m_canvas->SetDrawPreview(true, m_spinCellCount->GetValue());
+	ion::Vector2i dimensionsCells(m_spinWidthCells->GetValue(), m_spinHeightCells->GetValue());
+	m_canvas->SetSpriteSheetDimentionsCells(dimensionsCells);
+	m_spinCellCount->SetMax(dimensionsCells.x * dimensionsCells.y);
+	m_spinCellCount->SetValue(dimensionsCells.x * dimensionsCells.y);
+	m_canvas->SetDrawPreview(true, dimensionsCells.x * dimensionsCells.y);
 }
 
 void ImportDialogSpriteSheet::OnSpinHeightCells(wxSpinEvent& event)
 {
-	m_canvas->SetSpriteSheetDimentionsCells(ion::Vector2i(m_spinWidthCells->GetValue(), m_spinHeightCells->GetValue()));
-	m_spinCellCount->SetValue(m_spinWidthCells->GetValue() * m_spinHeightCells->GetValue());
-	m_spinCellCount->SetMax(m_spinWidthCells->GetValue() * m_spinHeightCells->GetValue());
-	m_canvas->SetDrawPreview(true, m_spinCellCount->GetValue());
+	ion::Vector2i dimensionsCells(m_spinWidthCells->GetValue(), m_spinHeightCells->GetValue());
+	m_canvas->SetSpriteSheetDimentionsCells(dimensionsCells);
+	m_spinCellCount->SetMax(dimensionsCells.x * dimensionsCells.y);
+	m_spinCellCount->SetValue(dimensionsCells.x * dimensionsCells.y);
+	m_canvas->SetDrawPreview(true, dimensionsCells.x * dimensionsCells.y);
 }
 
 void ImportDialogSpriteSheet::OnSpinCellCount(wxSpinEvent& event)
