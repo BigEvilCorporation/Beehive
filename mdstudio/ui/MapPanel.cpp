@@ -896,7 +896,7 @@ void MapPanel::OnMouseTileEvent(ion::Vector2i mousePos, ion::Vector2i mouseDelta
 						int boxWidth = ion::maths::Abs((m_boxSelectEnd.x / tileWidth) - (m_boxSelectStart.x / tileWidth));
 						int boxHeight = ion::maths::Abs((m_boxSelectEnd.y / tileHeight) - (m_boxSelectStart.y / tileHeight));
 
-						m_project->GetEditingMap().PlaceGameObject(boxX, boxY, boxWidth, boxHeight, *gameObjectType, m_project->GetPaintGameObjectArchetype());
+						m_project->GetEditingMap().PlaceGameObject(boxX + (boxWidth / 2), boxY + (boxHeight / 2), boxWidth, boxHeight, *gameObjectType, m_project->GetPaintGameObjectArchetype());
 						m_mainWindow->RefreshPanel(MainWindow::ePanelSceneExplorer);
 						Refresh();
 					}
@@ -964,6 +964,8 @@ void MapPanel::OnContextMenuClick(wxCommandEvent& event)
 		{
 			DialogEditStamp dialog(*m_mainWindow, stampSetId, m_hoverStamp, *m_project, *m_renderer, *m_glContext, *m_renderResources);
 			dialog.ShowModal();
+			m_contentsInvalid = true;
+			Refresh();
 		}
 	}
 #if !BEEHIVE_PLUGIN_LUMINARY //No tile/collision editing in fixed mode
@@ -2238,6 +2240,41 @@ void MapPanel::RenderAnimationOverlays(ion::render::Renderer& renderer, const io
 
 void MapPanel::RenderGameObjectPreview(ion::render::Renderer& renderer, const ion::Matrix4& cameraInverseMtx, const ion::Matrix4& projectionMtx, float z)
 {
+	if (const GameObjectType* gameObjectType = m_project->GetGameObjectType(m_previewGameObjectType))
+	{
+		bool selected = true;
+		bool hovering = true;
+
+		const Map& map = m_project->GetEditingMap();
+		const float mapWidth = map.GetWidth();
+		const float mapHeight = map.GetHeight();
+		const float tileWidth = m_project->GetPlatformConfig().tileWidth;
+		const float tileHeight = m_project->GetPlatformConfig().tileHeight;
+
+		ion::render::Primitive* primitive = m_renderResources->GetPrimitive(RenderResources::ePrimitiveTileQuad);
+
+		//Draw root game object
+		ion::Vector2i position = m_previewGameObjectPos * ion::Vector2i(tileWidth, tileHeight);
+
+		RenderGameObject(
+			*m_project,
+			renderer,
+			*m_renderResources,
+			cameraInverseMtx,
+			projectionMtx,
+			z,
+			mapWidth,
+			mapHeight,
+			tileWidth,
+			tileHeight,
+			primitive,
+			gameObjectType,
+			position,
+			selected,
+			hovering);
+	}
+
+	/*
 	if(const GameObjectType* gameObjectType = m_project->GetGameObjectType(m_previewGameObjectType))
 	{
 		ion::render::Primitive* primitive = m_renderResources->GetPrimitive(RenderResources::ePrimitiveTileQuad);
@@ -2308,6 +2345,7 @@ void MapPanel::RenderGameObjectPreview(ion::render::Renderer& renderer, const io
 
 		renderer.SetAlphaBlending(ion::render::Renderer::AlphaBlendType::None);
 	}
+	*/
 }
 
 void MapPanel::RenderPaintPreview(ion::render::Renderer& renderer, const ion::Matrix4& cameraInverseMtx, const ion::Matrix4& projectionMtx, float z)
