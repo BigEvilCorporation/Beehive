@@ -269,9 +269,8 @@ void SpriteAnimEditorDialog::OnBtnSpriteSheetImport(wxCommandEvent& event)
 					{
 						// Create render resrouces
 						const Palette& palette = m_project.GetPalette(m_selectedActor->GetPaletteId());
-						SpriteSheetId spriteSheetId = m_selectedActor->FindSpriteSheetId(m_selectedSpriteSheet->GetName());
 						m_renderResources.DeleteSpriteSheetRenderResources(spriteSheetId);
-						m_renderResources.CreateSpriteSheetResources(palette, spriteSheetId, *m_selectedSpriteSheet);
+						m_renderResources.CreateSpriteSheetResources(palette, spriteSheetId, *spriteSheet);
 					}
 
 					//Populate spriteSheet list
@@ -462,6 +461,7 @@ void SpriteAnimEditorDialog::OnBtnRenameActor(wxCommandEvent& event)
 		if (dialog.ShowModal() == wxID_OK)
 		{
 			m_selectedActor->SetName(dialog.GetValue().c_str().AsChar());
+			PopulateActorList();
 			Refresh(false, NULL);
 		}
 	}
@@ -476,6 +476,7 @@ void SpriteAnimEditorDialog::OnBtnRenameSheet(wxCommandEvent& event)
 		if (dialog.ShowModal() == wxID_OK)
 		{
 			m_selectedSpriteSheet->SetName(dialog.GetValue().c_str().AsChar());
+			PopulateSpriteSheetList(*m_selectedActor);
 			Refresh(false, NULL);
 		}
 	}
@@ -490,6 +491,7 @@ void SpriteAnimEditorDialog::OnBtnRenameAnim(wxCommandEvent& event)
 		if (dialog.ShowModal() == wxID_OK)
 		{
 			m_selectedAnim->SetName(dialog.GetValue().c_str().AsChar());
+			PopulateAnimList(*m_selectedSpriteSheet);
 			Refresh(false, NULL);
 		}
 	}
