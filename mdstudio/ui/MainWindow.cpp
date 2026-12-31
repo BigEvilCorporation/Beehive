@@ -360,6 +360,60 @@ void MainWindow::ScanProject(const std::string& engineDir, const std::string& pr
 
 	if (entityParser.ParseDirectories(directories, entities))
 	{
+		//Scan for deleted types
+		std::vector<std::string> existingTypes;
+		std::vector<std::string> scannedTypes;
+		std::set<std::string> usedDeletedTypes;
+
+		for (const auto& gameObjType : m_project->GetGameObjectTypes())
+		{
+			existingTypes.push_back(gameObjType.second.GetName());
+		}
+
+		for (const auto& entity : entities)
+		{
+			scannedTypes.push_back(entity.typeName);
+		}
+
+		for (const auto& typeName : existingTypes)
+		{
+			if (!ion::utils::stl::Find(scannedTypes, typeName))
+			{
+				const GameObjectType* gameObjType = m_project->FindGameObjectType(typeName);
+				GameObjectTypeId typeId = gameObjType->GetId();
+				bool used = false;
+
+				for (const auto& map : m_project->GetMaps())
+				{
+					for (const auto& placement : map.second.GetGameObjects())
+					{
+						if (placement.first == typeId)
+						{
+							usedDeletedTypes.insert(typeName);
+							used = true;
+							break;
+						}
+					}
+				}
+
+				if (!used)
+				{
+					m_project->RemoveGameObjectType(typeId);
+				}
+			}
+		}
+
+		if (!usedDeletedTypes.empty())
+		{
+			std::string err = "The following entity types no longer exist in the codebase but are used in the scene, ignoring: \n\n";
+			for (const auto& name : usedDeletedTypes)
+			{
+				err += name + "\n";
+			}
+
+			wxMessageBox(err.c_str(), "Warning");
+		}
+
 		for (int i = 0; i < entities.size(); i++)
 		{
 			//Find or add game object type
@@ -3494,7 +3548,6 @@ void MainWindow::OnBtnColMapClear(wxCommandEvent& event)
 
 void MainWindow::OnBtnColGenTerrainBezier(wxCommandEvent& event)
 {
-#if !BEEHIVE_PLUGIN_LUMINARY
 	if(m_project.get())
 	{
 		DialogTerrainGen dialog(this);
@@ -3505,8 +3558,12 @@ void MainWindow::OnBtnColGenTerrainBezier(wxCommandEvent& event)
 
 			if (wxMessageBox("This will clear all terrain tiles, are you sure?", "Generate Terrain", wxOK | wxCANCEL) == wxOK)
 			{
+#if BEEHIVE_PLUGIN_LUMINARY
+				if (!m_project->GenerateTerrainFromBeziers())
+#else
 				//Heights only legacy mode
 				if (!m_project->GenerateTerrainFromBeziers_HeightsOnly(granularity))
+#endif
 				{
 					wxMessageBox("Error generating terrain - out of tile space", "Error", wxOK, this);
 				}
@@ -3515,7 +3572,6 @@ void MainWindow::OnBtnColGenTerrainBezier(wxCommandEvent& event)
 			}
 		}
 	}
-#endif
 }
 
 #if !BEEHIVE_PLUGIN_LUMINARY
