@@ -409,6 +409,20 @@ void PropertyPanel::SetObjectProperty(GameObjectVariable* variable, const std::s
 				gameObject->SetSpriteActorId(actorId);
 			variable->m_value = value;
 		}
+		if (variable->HasTag("SPRITE_SHEET"))
+		{
+			ActorId actorId = InvalidActorId;
+			if (const Actor* actor = FindGameObjectActor(m_project, gameObject, actorId))
+			{
+				SpriteSheetId sheetId = actor->FindSpriteSheetId(value);
+				if (sheetId != InvalidSpriteSheetId)
+				{
+					gameObject->SetSpriteSheetId(sheetId);
+				}
+			}
+
+			variable->m_value = value;
+		}
 		else if (variable->HasTag("ENTITY_ID"))
 		{
 			for (TGameObjectPosMap::const_iterator it = m_project.GetEditingMap().GetGameObjects().begin(), end = m_project.GetEditingMap().GetGameObjects().end(); it != end; ++it)
